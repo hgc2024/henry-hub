@@ -21,7 +21,6 @@ const HAND_DECLARED_CONFIGS = [
   "packages/integration-tests/vite.config.ts",
   "scripts/vite.config.ts",
   "packages/api-cli/vite.config.ts",
-  "swarm/vite.config.ts",
 ];
 
 const [DISABLE_VAR] = TESTS_WITH_TIMEOUT_ENV;

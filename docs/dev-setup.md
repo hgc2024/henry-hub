@@ -1,9 +1,12 @@
-# Swarm development environment (WSL2)
+# Development environment (WSL2)
 
-The agent swarm in [SPEC.md](../SPEC.md) is developed and run from a dedicated WSL2 Ubuntu distro, on
-the Linux filesystem. Do not run it from a Windows checkout, and never from a synced folder such as
-OneDrive: worktrees, `node_modules` and `.wrangler` state churn far too many files for a sync client
-and are several times slower across `/mnt/c`.
+henry-hub is developed from a WSL2 Ubuntu distro, on the Linux filesystem. Do not work from a
+Windows checkout, and never from a synced folder such as OneDrive: `node_modules` and `.wrangler`
+state churn far too many files for a sync client and are several times slower across `/mnt/c`.
+
+The swarm that runs coding agents on this repository is its own project now,
+[hgc2024/henry-swarm](https://github.com/hgc2024/henry-swarm), with its own setup guide. This laptop
+runs both from the distro named `henry-swarm` below.
 
 ## 1. Create the distro (PowerShell)
 
@@ -76,7 +79,7 @@ cd - >/dev/null
 `pnpm install` (section 4) then installs the git hooks in `lefthook.yml`. Before each commit they
 scan the staged changes for secrets, refuse secret files such as `.env` and `.dev.vars` by name,
 lint the staged files, and check the generated Worker configs. They live in the shared `.git`
-folder, so they apply in every worktree, including the swarm's slots.
+folder, so they apply in every worktree, including any made by the swarm.
 
 ## 4. GitHub and the clone
 
@@ -105,15 +108,14 @@ On a 32 GB / 20-thread laptop with WSL capped at 16 GB / 10 cores:
 | Cold `pnpm install` (empty store) | ~40 s | ~1.9 GB |
 | Extra `git worktree add` + `pnpm install --offline` | ~7 s | ~170 MB, before builds |
 | `pnpm run-local` to serving :8787, empty Vite+ cache | ~5 min | |
-| `pnpm swarm slots update`, three new slots with installs | ~23 s | ~175 MB per slot |
 
 One running `pnpm run-local` stack, settled, holds about 8.5 GB of memory, most of it in its
-rebuild-on-change watchers; see SPEC.md's Phase 0 findings.
+rebuild-on-change watchers; `--no-watch` leaves them out (about 2.7 GB).
 
 pnpm hardlinks every worktree's packages from one store, so a plain install per worktree is cheap.
-Symlinking one shared `node_modules` into every worktree, as an early draft of the spec proposed,
-is unnecessary and wrong for this workspace: each package's `node_modules` links to its sibling
-workspace packages, so every worktree would run one worktree's code.
+Symlinking one shared `node_modules` into every worktree is unnecessary and wrong for this
+workspace: each package's `node_modules` links to its sibling workspace packages, so every worktree
+would run one worktree's code.
 
 ## Reclaiming disk space
 
