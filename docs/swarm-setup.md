@@ -103,6 +103,10 @@ On a 32 GB / 20-thread laptop with WSL capped at 16 GB / 10 cores:
 |---|---|---|
 | Cold `pnpm install` (empty store) | ~40 s | ~1.9 GB |
 | Extra `git worktree add` + `pnpm install --offline` | ~7 s | ~170 MB, before builds |
+| `pnpm run-local` to serving :8787, empty Vite+ cache | ~5 min | |
+
+One running `pnpm run-local` stack, settled, holds about 8.5 GB of memory, most of it in its
+rebuild-on-change watchers; see SPEC.md's Phase 0 findings.
 
 pnpm hardlinks every worktree's packages from one store, so a plain install per worktree is cheap.
 Symlinking one shared `node_modules` into every worktree, as an early draft of the spec proposed,
