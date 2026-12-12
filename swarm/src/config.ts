@@ -37,6 +37,10 @@ export type SwarmConfig = {
   integrationBranch: string;
   /** The repository's main branch: the integration branch starts from it and is promoted into it. */
   baseBranch: string;
+  /** systemd's `MemoryMax` for each slot's local stack, such as `4G`. */
+  stackMemoryMax: string;
+  /** A slot's stack fails to start if its port does not answer within this long. */
+  stackStartTimeoutMinutes: number;
   /** The password of each slot's local test account. Undefined when unset. */
   cfosApiPassword: string | undefined;
 };
@@ -100,6 +104,11 @@ export function loadConfig(sources: ConfigSources): SwarmConfig {
     problems.push(`SWARM_UI_PORT (${uiPort}) is one of the slots' ports.`);
   }
 
+  const stackMemoryMax = get("SWARM_STACK_MEMORY_MAX") ?? "6G";
+  if (!/^[1-9]\d*[KMG]$/.test(stackMemoryMax)) {
+    problems.push(`SWARM_STACK_MEMORY_MAX must be a size such as 4G or 3500M, not "${stackMemoryMax}".`);
+  }
+
   const workspaceSetting = get("SWARM_WORKSPACE");
   const workspace = workspaceSetting
     ? resolve(repoRoot, workspaceSetting)
@@ -123,6 +132,8 @@ export function loadConfig(sources: ConfigSources): SwarmConfig {
     ticketTimeoutMinutes: integer("SWARM_TICKET_TIMEOUT_MINUTES", 45, 1, 24 * 60),
     integrationBranch: get("SWARM_INTEGRATION_BRANCH") ?? "swarm/integration",
     baseBranch: get("SWARM_BASE_BRANCH") ?? "main",
+    stackMemoryMax,
+    stackStartTimeoutMinutes: integer("SWARM_STACK_START_TIMEOUT_MINUTES", 15, 1, 120),
     cfosApiPassword: get("CFOS_API_PASSWORD"),
   };
 
@@ -148,6 +159,7 @@ export function describeConfig(config: SwarmConfig): string[] {
     `workspace              ${config.workspace}`,
     `slots                  ${config.slots} (ports ${slotPort(config, 1)}-${slotPort(config, config.slots)})`,
     `max workers            ${config.maxWorkers}`,
+    `stack memory cap       ${config.stackMemoryMax} each (start timeout ${config.stackStartTimeoutMinutes} min)`,
     `max attempts           ${config.maxAttempts}`,
     `ticket timeout         ${config.ticketTimeoutMinutes} min`,
     `integration branch     ${config.integrationBranch} (from ${config.baseBranch})`,
