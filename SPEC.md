@@ -3,8 +3,8 @@
 **Status:** Phase 0 done and the `swarm/` package scaffolded (next: Phase 1). Progress is tracked in
 section 10. Replaces a first draft that came from a chat export and described a point-of-sale app
 this repository is not.
-**Repository:** `hgc2024/henry-hub`, a fork of `daytrdr/vpos` (VPOS, Vue Pixel OS) kept separate
-from upstream. `feat/swarm` is the fork's working main branch.
+**Repository:** `hgc2024/henry-hub`, a permanent fork of `daytrdr/vpos` (VPOS, Vue Pixel OS),
+detached from upstream. `main` is its main branch.
 **Runs on:** one developer laptop, WSL2 distro `henry-swarm` (see [docs/swarm-setup.md](docs/swarm-setup.md)).
 **Interface:** a local web dashboard at `http://127.0.0.1:4000`.
 
@@ -38,7 +38,7 @@ with one click.
 | Coding agent | [OpenCode](https://opencode.ai) CLI, models through OpenRouter. It reads the repo's `AGENTS.md` files. |
 | Coordinator | TypeScript on Node 24, run directly (`node swarm/src/main.ts`), no build step. Erasable syntax only: no enums, namespaces or parameter properties. |
 | Code location | `swarm/`, a pnpm workspace package `@gadgets/swarm`, listed in `pnpm-workspace.yaml` beside `scripts`, so it gets the repo's lint, type checks and tests. |
-| Branches | Each ticket branches from `swarm/integration` and fast-forwards into it. `swarm/integration` is promoted into `feat/swarm` by hand (or by the Promote button, section 4.1). |
+| Branches | Each ticket branches from `swarm/integration` and fast-forwards into it. `swarm/integration` is promoted into `main` by hand (or by the Promote button, section 4.1). |
 | Worktrees | One per worker slot (default 3), created once and reused across tickets. No idle pool of 16. |
 | Dependencies | A plain `pnpm install --offline` per worktree. pnpm hardlinks from one store; a shared, symlinked `node_modules` would run one worktree's workspace packages in all of them. |
 | Local stack per slot | `pnpm run-local --port <3100 + slot>`: backend and built frontend on one port. |
@@ -49,7 +49,7 @@ with one click.
 ## 3. Architecture
 
 ```text
-~/code/henry-hub/                 main checkout on feat/swarm; the coordinator runs from here
+~/code/henry-hub/                 the checkout on main; the coordinator runs from here
 └── swarm/
     ├── .env.example              settings template (copy to .env, which is gitignored)
     ├── src/main.ts               coordinator: HTTP API, SSE, slot pool, git actions
@@ -141,8 +141,8 @@ wait in the queue, and the dashboard says why.
 **Resetting a slot:** `git switch --detach swarm/integration && git clean -fd` (ignored files such
 as `node_modules` and `.wrangler` stay), then stop its stack.
 
-**Promote** (toolbar): fast-forwards `feat/swarm` to `swarm/integration` in the main checkout, only
-if that checkout is clean and on `feat/swarm`. The coordinator then asks to be restarted, since
+**Promote** (toolbar): fast-forwards `main` to `swarm/integration` in the main checkout, only
+if that checkout is clean and on `main`. The coordinator then asks to be restarted, since
 its own code may have changed.
 
 ## 5. Dashboard (`http://127.0.0.1:4000`)
@@ -234,7 +234,7 @@ Prerequisites are in [docs/swarm-setup.md](docs/swarm-setup.md). Then, from the 
 ```bash
 pnpm install --frozen-lockfile
 pnpm --filter @gadgets/swarm exec playwright install --with-deps chromium
-git branch swarm/integration feat/swarm
+git branch swarm/integration main
 cp swarm/.env.example swarm/.env      # then add OPENROUTER_API_KEY and CFOS_API_PASSWORD
 pnpm swarm                            # creates missing slots, then serves the dashboard
 ```

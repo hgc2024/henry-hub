@@ -89,7 +89,8 @@ git config --global user.email "<email>"
 git clone https://github.com/hgc2024/henry-hub.git ~/code/henry-hub
 cd ~/code/henry-hub
 git remote add upstream https://github.com/daytrdr/vpos.git
-git switch feat/swarm
+# A permanent fork: upstream is for reading only, so make pushing there fail.
+git remote set-url --push upstream DISABLED-permanent-fork-never-push-upstream
 pnpm install --frozen-lockfile
 ```
 

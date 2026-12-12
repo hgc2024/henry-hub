@@ -27,6 +27,8 @@ packages/workshop-backend/src/generated/admin-binding.txt
 
 # run-local build cache stamp
 .run-local-stamp
+# TanStack Router's scratch folder, which the frontend builds under run-local can leave at the root
+.tanstack/
 
 # Cloudflare Workers
 .wrangler
