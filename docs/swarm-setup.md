@@ -1,0 +1,112 @@
+# Swarm development environment (WSL2)
+
+The agent swarm in [SPEC.md](../SPEC.md) is developed and run from a dedicated WSL2 Ubuntu distro, on
+the Linux filesystem. Do not run it from a Windows checkout, and never from a synced folder such as
+OneDrive: worktrees, `node_modules` and `.wrangler` state churn far too many files for a sync client
+and are several times slower across `/mnt/c`.
+
+## 1. Create the distro (PowerShell)
+
+```powershell
+New-Item -ItemType Directory -Force C:\WSL | Out-Null
+wsl --install Ubuntu-24.04 --name henry-swarm --location C:\WSL\henry-swarm
+```
+
+Ubuntu 24.04 rather than a newer release, so that Playwright's `install-deps` is supported. Pick a
+lowercase Linux username at the prompt. The memory and CPU caps in `%USERPROFILE%\.wslconfig` apply
+to every distro, for example:
+
+```ini
+[wsl2]
+memory=16GB
+processors=10
+```
+
+## 2. Configure the distro (inside it, with sudo)
+
+`/etc/wsl.conf`:
+
+```ini
+[boot]
+systemd=true
+
+[user]
+default=<your-username>
+
+[interop]
+appendWindowsPath=false
+```
+
+`appendWindowsPath=false` keeps Windows' `node`, `python` and `gh` off the Linux `PATH`, where they
+would shadow the Linux ones. Link VS Code back in so `code .` still works:
+
+```bash
+sudo ln -sf "/mnt/c/Users/<windows-user>/AppData/Local/Programs/Microsoft VS Code/bin/code" /usr/local/bin/code
+```
+
+Then restart the distro from PowerShell: `wsl --terminate henry-swarm`.
+
+## 3. Toolchain
+
+```bash
+sudo apt-get update
+sudo apt-get install -y build-essential unzip ca-certificates gnupg python3-venv gh
+
+# Node 24, system-wide, so processes the coordinator spawns see it without shell init.
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
+echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_24.x nodistro main" | sudo tee /etc/apt/sources.list.d/nodesource.list
+sudo apt-get update && sudo apt-get install -y nodejs
+
+# pnpm at the version package.json pins, via corepack.
+sudo corepack enable
+```
+
+## 4. GitHub and the clone
+
+```bash
+gh auth login        # HTTPS, browser login
+gh auth setup-git
+git config --global user.name "<name>"
+git config --global user.email "<email>"
+
+git clone https://github.com/hgc2024/henry-hub.git ~/code/henry-hub
+cd ~/code/henry-hub
+git remote add upstream https://github.com/daytrdr/vpos.git
+git switch feat/swarm
+pnpm install --frozen-lockfile
+```
+
+Open it in VS Code (with the WSL extension installed) with `code ~/code/henry-hub`.
+
+## Measured costs
+
+On a 32 GB / 20-thread laptop with WSL capped at 16 GB / 10 cores:
+
+| Operation | Time | Disk |
+|---|---|---|
+| Cold `pnpm install` (empty store) | ~40 s | ~1.9 GB |
+| Extra `git worktree add` + `pnpm install --offline` | ~7 s | ~170 MB, before builds |
+
+pnpm hardlinks every worktree's packages from one store, so a plain install per worktree is cheap.
+Symlinking one shared `node_modules` into every worktree, as an early draft of the spec proposed,
+is unnecessary and wrong for this workspace: each package's `node_modules` links to its sibling
+workspace packages, so every worktree would run one worktree's code.
+
+## Reclaiming disk space
+
+A WSL disk (`ext4.vhdx`) grows but never shrinks on its own, and WSL 2.7 disables sparse disks
+because of data-corruption reports: do not force them with `--allow-unsafe`. After deleting
+worktrees or caches, compact by hand:
+
+1. In the distro: `sudo fstrim -av`
+2. In PowerShell: `wsl --terminate henry-swarm`
+3. In an administrator PowerShell, `diskpart`, then:
+
+   ```
+   select vdisk file="C:\WSL\henry-swarm\ext4.vhdx"
+   attach vdisk readonly
+   compact vdisk
+   detach vdisk
+   exit
+   ```
