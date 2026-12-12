@@ -1,6 +1,6 @@
 # Swarm: parallel coding agents on one laptop
 
-**Status:** Phase 0 done; Phase 1 in progress (slot worktrees done, local stacks next). Progress is tracked in
+**Status:** Phases 0 and 1 done (next: Phase 2). Progress is tracked in
 section 10. Replaces a first draft that came from a chat export and described a point-of-sale app
 this repository is not.
 **Repository:** `hgc2024/henry-hub`, a permanent fork of `daytrdr/vpos` (VPOS, Vue Pixel OS),
@@ -41,7 +41,7 @@ with one click.
 | Branches | Each ticket branches from `swarm/integration` and fast-forwards into it. `swarm/integration` is promoted into `main` by hand (or by the Promote button, section 4.1). |
 | Worktrees | One per worker slot (default 3), created once and reused across tickets. No idle pool of 16. |
 | Dependencies | A plain `pnpm install --offline` per worktree. pnpm hardlinks from one store; a shared, symlinked `node_modules` would run one worktree's workspace packages in all of them. |
-| Local stack per slot | `pnpm run-local --port <3100 + slot>`: backend and built frontend on one port. |
+| Local stack per slot | `pnpm run-local --port <3100 + slot> --no-watch`: backend and built frontend on one port, without the UI watchers. Runs as the systemd user service `swarm-slot-<n>`, capped at `SWARM_STACK_MEMORY_MAX`, so it has its own cgroup: a runaway stack is killed alone, stopping it ends every process in it, and its memory is measured exactly. |
 | Screenshots | Before/after the ticket, same slot, same pages. No golden reference images to maintain. |
 | Live updates | Server-sent events over `node:http`; actions are plain `POST`s. No WebSocket dependency. |
 | Dashboard | One static HTML page and an ES module served by the coordinator, no framework or build in v1. |
@@ -74,6 +74,7 @@ see them, and resetting a slot can never touch coordinator state.
    checkout of `swarm/integration`, dependencies installed (re-run `pnpm install --offline
    --frozen-lockfile` when `pnpm-lock.yaml` changed), local stack startable on its port. Each
    slot's `.wrangler` state persists across tickets, keeping its test account; a Reset Data action
+   (`pnpm swarm slots reset-data <n>`, with the stack stopped)
    deletes it.
 2. **Coordinator.** One Node process. Holds the ticket queue and a worker pool whose size is the
    concurrency setting (1 to the slot count), changeable while running: lowering it lets running
@@ -222,10 +223,11 @@ with the repo's `.dev.vars`.
 - **Spend has three limits:** the OpenRouter key's own credit limit (set it in OpenRouter's
   dashboard, on a key used for nothing else), `SWARM_MAX_ATTEMPTS`, and
   `SWARM_TICKET_TIMEOUT_MINUTES`.
-- **Memory.** WSL is capped at 16 GB. Each running slot is a full local stack plus a build; Phase 1
-  measures this and sets the default concurrency from it. Phase 0 found one `pnpm run-local` stack
-  holds about 8.5 GB once settled, almost all of it in its rebuild-on-change watchers (section 10),
-  so two unmodified stacks cannot run side by side.
+- **Memory.** WSL is capped at 16 GB. Each running slot is a full local stack plus a build. A
+  slot's stack, without the UI watchers, settles at about 2.7 GB and peaks near 4.8 GB while
+  starting; three ran at once with 5.3 GB still free (section 10, Phase 1 findings). Builds and
+  agents come on top, so `SWARM_MAX_WORKERS` defaults to 2, and each stack is capped at
+  `SWARM_STACK_MEMORY_MAX` (6 GB).
 
 ## 9. Setup
 
@@ -244,8 +246,8 @@ pnpm swarm                            # creates missing slots, then serves the d
 | Phase | Deliverable | Done when | Status |
 |---|---|---|---|
 | **0. Baseline** | None | `pnpm run-local` serves the main checkout on :8787 and an account can be created. | Done |
-| **1. Slots** | `swarm/` package (`pnpm swarm config`); `pnpm swarm slots` creates, updates and resets slot worktrees (done: `slots`, `slots update`, `slots reset`) and starts and stops their stacks (next) | Creating slots twice changes nothing the second time. Two slots serve at once on their ports with no port clash (Wrangler's inspector port included). Peak memory of one and of two running stacks is recorded in docs/swarm-setup.md, and `SWARM_MAX_WORKERS`' default follows from it. | In progress |
-| **2. One agent** | `pnpm swarm run "<prompt>"`: one ticket in slot 1, from the terminal | OpenCode edits headless with no permission prompts, cannot push, and resumes its session for a revision. The gate runs and reports. The ticket branch and `changes.patch` exist. | Not started |
+| **1. Slots** | `swarm/` package (`pnpm swarm config`); `pnpm swarm slots` creates, updates and resets slot worktrees (`slots`, `slots update`, `slots reset`) and starts and stops their stacks (`slots start`, `slots stop`, `slots reset-data`) | Creating slots twice changes nothing the second time. Two slots serve at once on their ports with no port clash (Wrangler's inspector port included). Peak memory of one and of two running stacks is recorded in docs/swarm-setup.md, and `SWARM_MAX_WORKERS`' default follows from it. | Done |
+| **2. One agent** | `pnpm swarm run "<prompt>"`: one ticket in slot 1, from the terminal | OpenCode edits headless with no permission prompts, cannot push, and resumes its session for a revision. The gate runs and reports. The ticket branch and `changes.patch` exist. | Next |
 | **3. Coordinator** | Queue, worker pool, `board.json`, HTTP API, SSE, the review actions | Unit tests cover concurrent claims, changing the pool size mid-run, restart recovery, and a merge refused because it is not a fast-forward. | Not started |
 | **4. Screenshots** | Before/after/diff per named page | The same unchanged page captured twice diffs below 0.5 %. | Not started |
 | **5. Dashboard** | `swarm/ui/` | A ticket goes from New Ticket to merged into `swarm/integration` with no terminal use. | Not started |
@@ -287,3 +289,26 @@ secrets with gitleaks (`.gitleaks.toml`) and lints staged files.
   branch.
 - Each slot's `pnpm install` reruns lefthook's postinstall, which rewrites the shared pre-commit
   hook in `.git/hooks` with the same content: harmless, and it keeps the hook in every slot.
+
+### Phase 1 local stacks (2026-12-12)
+
+| Measurement | Result |
+|---|---|
+| One slot stack (`--no-watch`), start to answering | ~47 s |
+| One stack's memory, settled / peak while starting | ~2.7 GB / 4.8 GB (cgroup `memory.current` / `memory.peak`; includes page cache) |
+| Two stacks at once | Both served; inspectors on 9229 and 9230; lowest free memory 7.5 GB |
+| Three stacks at once | All three served; lowest free memory 5.3 GB |
+| `pnpm swarm slots stop all`, three stacks | 0.7 s; no process or port left |
+
+- Dropping the UI watchers cut a stack from about 8.5 GB to 2.7 GB. Everything else in the stack is
+  unchanged; edits to a gatekeeper's configurator or app UI just need a stack restart.
+- Each stack's local data is its own: an account created in slot 1 does not exist in slot 2.
+- Starting the stack generates only ignored files, so a slot stays clean.
+- Processes started from a T3 Code session share that session's cgroup, capped at 11.7 GiB and
+  throttled above 9.6 GiB. Stacks started with `systemd-run --user` leave it, which is one reason
+  stacks run as systemd services.
+- `SWARM_MAX_WORKERS` stays at 2 by default: three stacks fit, but each running ticket also runs
+  OpenCode and gate builds (the full `pnpm lint` peaked at 1.9 GB). Phase 3 should stop a slot's
+  stack once its after-screenshots are taken, so slots waiting for review hold no memory.
+- Start stacks one at a time: each Wrangler picks its inspector port when it starts, and two
+  starting together could race for the same one.

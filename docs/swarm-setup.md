@@ -106,9 +106,15 @@ On a 32 GB / 20-thread laptop with WSL capped at 16 GB / 10 cores:
 | Extra `git worktree add` + `pnpm install --offline` | ~7 s | ~170 MB, before builds |
 | `pnpm run-local` to serving :8787, empty Vite+ cache | ~5 min | |
 | `pnpm swarm slots update`, three new slots with installs | ~23 s | ~175 MB per slot |
+| `pnpm swarm slots start <n>`, one slot's stack | ~47 s | |
 
 One running `pnpm run-local` stack, settled, holds about 8.5 GB of memory, most of it in its
-rebuild-on-change watchers; see SPEC.md's Phase 0 findings.
+rebuild-on-change watchers. A slot's stack runs without them (`--no-watch`) and holds about 2.7 GB,
+peaking near 4.8 GB while starting; three run at once within WSL's 16 GB. See SPEC.md's Phase 0
+and Phase 1 findings.
+
+Slot stacks run as systemd user services (`swarm-slot-<n>.service`), which needs systemd enabled in
+the distro, as section 2 sets up. `systemctl --user status swarm-slot-1` shows one.
 
 pnpm hardlinks every worktree's packages from one store, so a plain install per worktree is cheap.
 Symlinking one shared `node_modules` into every worktree, as an early draft of the spec proposed,
