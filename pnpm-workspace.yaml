@@ -87,6 +87,8 @@ allowBuilds:
   '@parcel/watcher': false
   core-js-pure: true
   esbuild: true
+  # Its postinstall runs `lefthook install` (skipped under CI) to install the git hooks in lefthook.yml.
+  lefthook: true
   protobufjs: true
   sharp: true
   workerd: true

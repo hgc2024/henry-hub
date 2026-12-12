@@ -139,6 +139,7 @@ Run the backend and frontend in two terminals:
 
 Then visit http://localhost:3000.
 
+* `pnpm install` also installs a pre-commit hook ([lefthook.yml](lefthook.yml)) that scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks), which must be installed (see [docs/swarm-setup.md](docs/swarm-setup.md)), and lints the staged files.
 * `pnpm lint` before pushing. It includes type checks, generated-config checks and the workspace build.
 * `pnpm --filter <package> test:run` while iterating, and `pnpm test` for the whole workspace.
 * `pnpm cf-os api` drives a running instance from the command line (see [packages/api-cli](packages/api-cli/README.md)).

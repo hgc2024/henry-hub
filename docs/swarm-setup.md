@@ -60,7 +60,23 @@ sudo apt-get update && sudo apt-get install -y nodejs
 
 # pnpm at the version package.json pins, via corepack.
 sudo corepack enable
+
+# gitleaks, which the pre-commit hook runs (lefthook.yml). Ubuntu's own package is too old for
+# `gitleaks git --staged`, so install the release binary, checking it against the release checksums.
+GITLEAKS_VERSION=8.30.1
+cd "$(mktemp -d)"
+curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+grep linux_x64.tar.gz "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
+sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+cd - >/dev/null
 ```
+
+`pnpm install` (section 4) then installs the git hooks in `lefthook.yml`. Before each commit they
+scan the staged changes for secrets, refuse secret files such as `.env` and `.dev.vars` by name,
+lint the staged files, and check the generated Worker configs. They live in the shared `.git`
+folder, so they apply in every worktree, including the swarm's slots.
 
 ## 4. GitHub and the clone
 

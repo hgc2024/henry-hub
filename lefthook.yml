@@ -1,0 +1,33 @@
+# Git hooks, managed by lefthook (https://lefthook.dev). `pnpm install` installs them through
+# lefthook's postinstall; `pnpm exec lefthook install` reinstalls them by hand.
+#
+# Skip one job for one commit with LEFTHOOK_EXCLUDE=<job> (for example `lint`). Don't skip
+# `secrets` to get a commit through: remove the secret, or allowlist a false positive (see
+# .gitleaks.toml).
+
+pre-commit:
+  parallel: true
+  jobs:
+    # Secrets in the staged changes, and secret files by name. --redact keeps the secret itself out
+    # of terminals and logs.
+    - name: secrets
+      run: |
+        if ! command -v gitleaks >/dev/null 2>&1; then
+          echo "gitleaks is not installed: see docs/swarm-setup.md, section 3." >&2
+          exit 1
+        fi
+        gitleaks git --pre-commit --staged --redact --no-banner --verbose --config .gitleaks.toml
+
+    # The repo's lint rules (`pnpm lint:check`) on staged files only.
+    - name: lint
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      run: pnpm exec vp lint --no-error-on-unmatched-pattern {staged_files}
+
+    # Generated wrangler.jsonc files must match their cloudflare.config.ts (`pnpm configs:check`).
+    - name: worker-configs
+      glob:
+        - "*cloudflare.config.ts"
+        - "*wrangler.jsonc"
+        - "scripts/worker-config.ts"
+        - "scripts/generate-worker-configs.ts"
+      run: pnpm run configs:check

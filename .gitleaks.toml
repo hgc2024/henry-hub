@@ -1,0 +1,44 @@
+# Secret scanning for the pre-commit hook in lefthook.yml (`gitleaks git --pre-commit --staged`).
+# gitleaks' own default rules apply, plus the rules below for this repository's keys and files.
+#
+# A false positive: put `gitleaks:allow` in a comment on that line, or add the fingerprint the
+# hook prints to .gitleaksignore. Never allowlist a real secret: remove it and rotate it.
+
+title = "henry-hub"
+
+[extend]
+useDefault = true
+
+# Keys this repository uses that the default rules don't recognize. (Clerk's `sk_test_`/`sk_live_`
+# secret keys are caught by the default `stripe-access-token` rule.)
+
+[[rules]]
+id = "openrouter-api-key"
+description = "OpenRouter API key"
+regex = '''\bsk-or-v1-[a-f0-9]{64}\b'''
+keywords = ["sk-or-v1-"]
+
+# Files that hold secrets or site-specific settings, refused by name whatever they contain.
+# All are gitignored; these rules also stop `git add -f`.
+
+[[rules]]
+id = "env-file"
+description = "Environment file (commit the .example template instead)"
+path = '''(?:^|/)(?:\.env|\.dev\.vars)(?:\.[^/]*)?$'''
+[[rules.allowlists]]
+paths = ['''\.example$''']
+
+[[rules]]
+id = "private-key-file"
+description = "Private key or certificate store"
+path = '''(?i)(?:\.(?:pem|key|p12|pfx|jks|keystore)|(?:^|/)id_(?:rsa|dsa|ecdsa|ed25519))$'''
+
+[[rules]]
+id = "site-config-file"
+description = "Site-specific Wrangler config"
+path = '''(?:^|/)wrangler\.(?:prod|staging|dev)\.jsonc$'''
+
+[[rules]]
+id = "local-settings-file"
+description = "Local credentials or agent settings"
+path = '''(?:^|/)(?:credentials\.json|\.claude/settings\.local\.json)$'''
