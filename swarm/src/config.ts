@@ -35,6 +35,8 @@ export type SwarmConfig = {
   ticketTimeoutMinutes: number;
   /** Tickets branch from this branch and fast-forward into it. */
   integrationBranch: string;
+  /** The repository's main branch: the integration branch starts from it and is promoted into it. */
+  baseBranch: string;
   /** The password of each slot's local test account. Undefined when unset. */
   cfosApiPassword: string | undefined;
 };
@@ -120,6 +122,7 @@ export function loadConfig(sources: ConfigSources): SwarmConfig {
     maxAttempts: integer("SWARM_MAX_ATTEMPTS", 3, 1, 10),
     ticketTimeoutMinutes: integer("SWARM_TICKET_TIMEOUT_MINUTES", 45, 1, 24 * 60),
     integrationBranch: get("SWARM_INTEGRATION_BRANCH") ?? "swarm/integration",
+    baseBranch: get("SWARM_BASE_BRANCH") ?? "main",
     cfosApiPassword: get("CFOS_API_PASSWORD"),
   };
 
@@ -147,7 +150,7 @@ export function describeConfig(config: SwarmConfig): string[] {
     `max workers            ${config.maxWorkers}`,
     `max attempts           ${config.maxAttempts}`,
     `ticket timeout         ${config.ticketTimeoutMinutes} min`,
-    `integration branch     ${config.integrationBranch}`,
+    `integration branch     ${config.integrationBranch} (from ${config.baseBranch})`,
   ];
 }
 
