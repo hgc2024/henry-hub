@@ -1,6 +1,6 @@
 # VPOS: Vue Pixel OS, a.k.a. Brandon AI
 
-> **This fork (`hgc2024/henry-hub`)** is a permanent fork of `daytrdr/vpos`, detached from it. Its main branch is `main`, and its own project is the swarm: parallel coding agents in git worktrees of this repo, run from a local dashboard (see [SPEC.md](SPEC.md) and [docs/swarm-setup.md](docs/swarm-setup.md)). The rest of this README is upstream's and describes the VPOS platform; mentions of the `brandon-ai` branch and of deploying Brandon AI apply to upstream, not to this fork.
+> **This fork (`hgc2024/henry-hub`)** is a permanent fork of `daytrdr/vpos`, detached from it. Its main branch is `main`. The swarm that runs coding agents on it is a separate project, [hgc2024/henry-swarm](https://github.com/hgc2024/henry-swarm); the development setup is [docs/dev-setup.md](docs/dev-setup.md). The rest of this README is upstream's and describes the VPOS platform; mentions of the `brandon-ai` branch and of deploying Brandon AI apply to upstream, not to this fork.
 
 VPOS (Vue Pixel OS) is my personal AI productivity environment. Deployed, it runs as **Brandon AI**. It's a place to chat with agents, have them build small personal apps ("gadgets"), plan work on boards, and wire up multi-step automations. Every app and every agent runs in a strong sandbox, and access to outside services is capability-based.
 
@@ -141,7 +141,7 @@ Run the backend and frontend in two terminals:
 
 Then visit http://localhost:3000.
 
-* `pnpm install` also installs a pre-commit hook ([lefthook.yml](lefthook.yml)) that scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks), which must be installed (see [docs/swarm-setup.md](docs/swarm-setup.md)), and lints the staged files.
+* `pnpm install` also installs a pre-commit hook ([lefthook.yml](lefthook.yml)) that scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks), which must be installed (see [docs/dev-setup.md](docs/dev-setup.md)), and lints the staged files.
 * `pnpm lint` before pushing. It includes type checks, generated-config checks and the workspace build.
 * `pnpm --filter <package> test:run` while iterating, and `pnpm test` for the whole workspace.
 * `pnpm cf-os api` drives a running instance from the command line (see [packages/api-cli](packages/api-cli/README.md)).

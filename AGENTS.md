@@ -1,13 +1,13 @@
 This project is building a platform for "vibe coded" personal applications and AI agents that run inside a strong sandbox.
 
-## This fork: henry-hub and the swarm
+## This fork: henry-hub
 
 This repository, `hgc2024/henry-hub`, is a permanent fork of `daytrdr/vpos` (VPOS, Vue Pixel OS, itself a fork of Cloudflare OS), detached from upstream's fork network on GitHub. One person works on it, from a laptop and from mobile sessions.
 
-* **Branches.** `main` is the main branch and GitHub's default (it was named `feat/swarm` until 2026-12-12): branch from it, and open pull requests against it in `hgc2024/henry-hub`. `brandon-ai` is upstream's branch (what the Brandon AI deployment ships) and the `upstream` remote is `daytrdr/vpos`: never push to, merge into or open pull requests against either. The swarm's agents branch from and merge into `swarm/integration`, a sub-branch of `main` that does not exist until the swarm's setup creates it.
-* **The swarm** is this fork's own project: a tool for running several coding agents in parallel git worktrees of this repository, controlled from a localhost dashboard, for this one user only. It is not a commercial product, and "VPOS" here is never point-of-sale. [SPEC.md](SPEC.md) is its specification and records its decisions and its progress (section 10, Milestones); read it before any swarm work and update its status column as phases land. [docs/swarm-setup.md](docs/swarm-setup.md) is the laptop setup (a WSL2 distro, Node 24, gitleaks). The coordinator lives in `swarm/`, the `@gadgets/swarm` package (`pnpm swarm`; tests under `node --test`); `swarm/.env` holds real keys: never open, print or commit it (`pnpm swarm config` shows whether each is set).
+* **Branches.** `main` is the main branch and GitHub's default (it was named `feat/swarm` until 2026-12-12): branch from it, and open pull requests against it in `hgc2024/henry-hub`. `brandon-ai` is upstream's branch (what the Brandon AI deployment ships) and the `upstream` remote is `daytrdr/vpos`: never push to, merge into or open pull requests against either. The swarm's agents branch from and merge into `swarm/integration`, a local sub-branch of `main` that the swarm creates.
+* **The swarm** that runs coding agents on this repository is its own project, [hgc2024/henry-swarm](https://github.com/hgc2024/henry-swarm): its specification, code and settings live there, and henry-hub is one of its projects. It works on this repository only through git (worktrees outside it, and the `swarm/integration` branch). "VPOS" here is never point-of-sale.
 * **Everything else** in this file, the package guides, `docs/` and `plans/` describes the VPOS platform as inherited from upstream, and still applies to changes to it.
-* **Sessions away from the laptop** (cloud or mobile) lack the laptop's setup: no `swarm/.env`, no OpenRouter key, possibly no gitleaks, and no local VPOS stack until `pnpm install` and a build. Install gitleaks as docs/swarm-setup.md describes before committing (the pre-commit hook refuses commits without it), and don't start phases that need the laptop (measuring memory, running agents) from such a session.
+* **Sessions away from the laptop** (cloud or mobile) lack the laptop's setup: possibly no gitleaks, and no local VPOS stack until `pnpm install` and a build. Install gitleaks as [docs/dev-setup.md](docs/dev-setup.md) describes before committing (the pre-commit hook refuses commits without it).
 
 The following files are commonly important to reference:
 
