@@ -1,5 +1,7 @@
 # VPOS: Vue Pixel OS, a.k.a. Brandon AI
 
+> **This fork (`hgc2024/henry-hub`)** is a personal fork of `daytrdr/vpos`, kept separate from it. Its main branch is `feat/swarm`, and its own project is the swarm: parallel coding agents in git worktrees of this repo, run from a local dashboard (see [SPEC.md](SPEC.md) and [docs/swarm-setup.md](docs/swarm-setup.md)). The rest of this README is upstream's and describes the VPOS platform; mentions of the `brandon-ai` branch and of deploying Brandon AI apply to upstream, not to this fork.
+
 VPOS (Vue Pixel OS) is my personal AI productivity environment. Deployed, it runs as **Brandon AI**. It's a place to chat with agents, have them build small personal apps ("gadgets"), plan work on boards, and wire up multi-step automations. Every app and every agent runs in a strong sandbox, and access to outside services is capability-based.
 
 VPOS is a fork of [Cloudflare OS](https://github.com/cloudflare/cloudflare-os), Cloudflare's open-source "operating system" for AI productivity. It keeps the upstream architecture (gadgets, blueprints, gatekeepers, Code Mode agents, all on Cloudflare Workers) and adds the features listed in [What VPOS adds](#what-vpos-adds).

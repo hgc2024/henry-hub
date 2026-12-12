@@ -1,7 +1,8 @@
 # Swarm: parallel coding agents on one laptop
 
-**Status:** draft. Replaces the first draft, which came from a chat export and described a
-point-of-sale app that this repository is not.
+**Status:** spec agreed; implementation not started (next: Phase 0). Progress is tracked in
+section 10. Replaces a first draft that came from a chat export and described a point-of-sale app
+this repository is not.
 **Repository:** `hgc2024/henry-hub`, a fork of `daytrdr/vpos` (VPOS, Vue Pixel OS) kept separate
 from upstream. `feat/swarm` is the fork's working main branch.
 **Runs on:** one developer laptop, WSL2 distro `henry-swarm` (see [docs/swarm-setup.md](docs/swarm-setup.md)).
@@ -238,12 +239,16 @@ pnpm swarm                            # creates missing slots, then serves the d
 
 ## 10. Milestones
 
-| Phase | Deliverable | Done when |
-|---|---|---|
-| **0. Baseline** | None | `pnpm run-local` serves the main checkout on :8787 and an account can be created. |
-| **1. Slots** | `swarm/` package; `pnpm swarm slots` creates, updates and resets slot worktrees and starts and stops their stacks | Creating slots twice changes nothing the second time. Two slots serve at once on their ports with no port clash (Wrangler's inspector port included). Peak memory of one and of two running stacks is recorded in docs/swarm-setup.md, and `SWARM_MAX_WORKERS`' default follows from it. |
-| **2. One agent** | `pnpm swarm run "<prompt>"`: one ticket in slot 1, from the terminal | OpenCode edits headless with no permission prompts, cannot push, and resumes its session for a revision. The gate runs and reports. The ticket branch and `changes.patch` exist. |
-| **3. Coordinator** | Queue, worker pool, `board.json`, HTTP API, SSE, the review actions | Unit tests cover concurrent claims, changing the pool size mid-run, restart recovery, and a merge refused because it is not a fast-forward. |
-| **4. Screenshots** | Before/after/diff per named page | The same unchanged page captured twice diffs below 0.5 %. |
-| **5. Dashboard** | `swarm/ui/` | A ticket goes from New Ticket to merged into `swarm/integration` with no terminal use. |
-| **6. Extras** | Optional vision check (a review-drawer button that sends the after screenshots and the ticket to `SWARM_VLM_MODEL`), Promote | Each works from the dashboard. |
+| Phase | Deliverable | Done when | Status |
+|---|---|---|---|
+| **0. Baseline** | None | `pnpm run-local` serves the main checkout on :8787 and an account can be created. | Next |
+| **1. Slots** | `swarm/` package; `pnpm swarm slots` creates, updates and resets slot worktrees and starts and stops their stacks | Creating slots twice changes nothing the second time. Two slots serve at once on their ports with no port clash (Wrangler's inspector port included). Peak memory of one and of two running stacks is recorded in docs/swarm-setup.md, and `SWARM_MAX_WORKERS`' default follows from it. | Not started |
+| **2. One agent** | `pnpm swarm run "<prompt>"`: one ticket in slot 1, from the terminal | OpenCode edits headless with no permission prompts, cannot push, and resumes its session for a revision. The gate runs and reports. The ticket branch and `changes.patch` exist. | Not started |
+| **3. Coordinator** | Queue, worker pool, `board.json`, HTTP API, SSE, the review actions | Unit tests cover concurrent claims, changing the pool size mid-run, restart recovery, and a merge refused because it is not a fast-forward. | Not started |
+| **4. Screenshots** | Before/after/diff per named page | The same unchanged page captured twice diffs below 0.5 %. | Not started |
+| **5. Dashboard** | `swarm/ui/` | A ticket goes from New Ticket to merged into `swarm/integration` with no terminal use. | Not started |
+| **6. Extras** | Optional vision check (a review-drawer button that sends the after screenshots and the ticket to `SWARM_VLM_MODEL`), Promote | Each works from the dashboard. | Not started |
+
+Done before Phase 0: this spec and `swarm/.env.example`; the WSL distro and toolchain
+(docs/swarm-setup.md); a lefthook pre-commit hook (`lefthook.yml`) that scans staged changes for
+secrets with gitleaks (`.gitleaks.toml`) and lints staged files.

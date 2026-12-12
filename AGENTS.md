@@ -1,5 +1,14 @@
 This project is building a platform for "vibe coded" personal applications and AI agents that run inside a strong sandbox.
 
+## This fork: henry-hub and the swarm
+
+This repository, `hgc2024/henry-hub`, is a personal fork of `daytrdr/vpos` (VPOS, Vue Pixel OS, itself a fork of Cloudflare OS). One person works on it, from a laptop and from mobile sessions. It is kept separate from upstream.
+
+* **Branches.** `feat/swarm` is the main branch and GitHub's default: branch from it, and open pull requests against it. `brandon-ai` is upstream's branch (what the Brandon AI deployment ships) and `upstream` is `daytrdr/vpos`: never push to, merge into or open pull requests against either. The swarm's agents branch from and merge into `swarm/integration`, a sub-branch of `feat/swarm` that does not exist until the swarm's setup creates it.
+* **The swarm** is this fork's own project: a tool for running several coding agents in parallel git worktrees of this repository, controlled from a localhost dashboard, for this one user only. It is not a commercial product, and "VPOS" here is never point-of-sale. [SPEC.md](SPEC.md) is its specification and records its decisions and its progress (section 10, Milestones); read it before any swarm work and update its status column as phases land. [docs/swarm-setup.md](docs/swarm-setup.md) is the laptop setup (a WSL2 distro, Node 24, gitleaks). The coordinator will live in `swarm/`, which so far holds only `.env.example`; `swarm/.env` holds real keys: never open, print or commit it.
+* **Everything else** in this file, the package guides, `docs/` and `plans/` describes the VPOS platform as inherited from upstream, and still applies to changes to it.
+* **Sessions away from the laptop** (cloud or mobile) lack the laptop's setup: no `swarm/.env`, no OpenRouter key, possibly no gitleaks, and no local VPOS stack until `pnpm install` and a build. Install gitleaks as docs/swarm-setup.md describes before committing (the pre-commit hook refuses commits without it), and don't start phases that need the laptop (measuring memory, running agents) from such a session.
+
 The following files are commonly important to reference:
 
 * packages/workshop-shared/node_modules/capnweb/README.md: Explains how to use Cap'n Web RPC, which is used extensively for client-server communications.
