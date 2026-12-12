@@ -26,7 +26,8 @@ with one click.
 
 **Non-goals**
 
-- More than one user, logins, remote access or hosting. The dashboard binds to `127.0.0.1` only.
+- More than one user, logins or hosting. The dashboard binds to `127.0.0.1` only; the one way in
+  from other devices is Tailscale, added in Phase 6 (section 8).
 - Sandboxing the agents. They run as the laptop user (see section 8).
 - Background maintenance agents (docs sync, profiling, seed sync) from the first draft.
 - Pushing to GitHub. Merges are local; pushing stays a manual step.
@@ -45,6 +46,7 @@ with one click.
 | Screenshots | Before/after the ticket, same slot, same pages. No golden reference images to maintain. |
 | Live updates | Server-sent events over `node:http`; actions are plain `POST`s. No WebSocket dependency. |
 | Dashboard | One static HTML page and an ES module served by the coordinator, no framework or build in v1. |
+| Remote access | After Phases 1 to 5, and only over Tailscale: `tailscale serve` publishes the dashboard with HTTPS to the person's own devices on their tailnet, proxying to `127.0.0.1`. No public URL, tunnel or native app; the dashboard becomes installable as a web app instead. |
 
 ## 3. Architecture
 
@@ -222,6 +224,10 @@ with the repo's `.dev.vars`.
 - **Spend has three limits:** the OpenRouter key's own credit limit (set it in OpenRouter's
   dashboard, on a key used for nothing else), `SWARM_MAX_ATTEMPTS`, and
   `SWARM_TICKET_TIMEOUT_MINUTES`.
+- **Remote access.** Whoever reaches the dashboard can start agents that have shell access to the
+  laptop, so reaching it is running code on the laptop. Only Tailscale may expose it: the
+  coordinator keeps binding to `127.0.0.1`, `tailscale serve` proxies to it for the tailnet's own
+  devices, and Tailscale Funnel (public exposure) is never used.
 - **Memory.** WSL is capped at 16 GB. Each running slot is a full local stack plus a build; Phase 1
   measures this and sets the default concurrency from it. Phase 0 found one `pnpm run-local` stack
   holds about 8.5 GB once settled, almost all of it in its rebuild-on-change watchers (section 10),
@@ -249,7 +255,8 @@ pnpm swarm                            # creates missing slots, then serves the d
 | **3. Coordinator** | Queue, worker pool, `board.json`, HTTP API, SSE, the review actions | Unit tests cover concurrent claims, changing the pool size mid-run, restart recovery, and a merge refused because it is not a fast-forward. | Not started |
 | **4. Screenshots** | Before/after/diff per named page | The same unchanged page captured twice diffs below 0.5 %. | Not started |
 | **5. Dashboard** | `swarm/ui/` | A ticket goes from New Ticket to merged into `swarm/integration` with no terminal use. | Not started |
-| **6. Extras** | Optional vision check (a review-drawer button that sends the after screenshots and the ticket to `SWARM_VLM_MODEL`), Promote | Each works from the dashboard. | Not started |
+| **6. Remote access** | Tailscale setup in docs/swarm-setup.md (`tailscale serve` to the dashboard); a web app manifest and icon so the dashboard installs to a phone's home screen | From the phone on the tailnet, the dashboard loads over HTTPS, installs, and takes a ticket from New Ticket to merged. With Tailscale off on the phone, it is unreachable. | Not started |
+| **7. Extras** | Optional vision check (a review-drawer button that sends the after screenshots and the ticket to `SWARM_VLM_MODEL`), Promote | Each works from the dashboard. | Not started |
 
 Done before Phase 0: this spec and `swarm/.env.example`; the WSL distro and toolchain
 (docs/swarm-setup.md); a lefthook pre-commit hook (`lefthook.yml`) that scans staged changes for
