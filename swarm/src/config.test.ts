@@ -19,6 +19,18 @@ describe("loadConfig", () => {
     assert.equal(config.openRouterApiKey, undefined);
     assert.equal(config.cfosApiPassword, undefined);
     assert.equal(slotPort(config, 2), 3102);
+    assert.equal(config.baseBranch, "main");
+    assert.equal(config.stackMemoryMax, "6G");
+    assert.equal(config.stackStartTimeoutMinutes, 15);
+  });
+
+  it("rejects a stack memory cap systemd would not read as a size", () => {
+    assert.throws(
+      () => loadConfig({ repoRoot: REPO, env: { SWARM_STACK_MEMORY_MAX: "6GB" }, envFileText: "" }),
+      /SWARM_STACK_MEMORY_MAX/,
+    );
+    const config = loadConfig({ repoRoot: REPO, env: { SWARM_STACK_MEMORY_MAX: "3500M" }, envFileText: "" });
+    assert.equal(config.stackMemoryMax, "3500M");
   });
 
   it("reads the settings file, with the shell winning and empty values counting as unset", () => {
