@@ -8,6 +8,9 @@
 //   --use-workers-ai-binding   Include the Workers AI binding in workshop-backend and in the
 //                               gatekeepers that declare one (requires Cloudflare login).
 //   --port PORT                 Listen on PORT instead of 8787. Overrides VITE_BACKEND_HOST.
+//   --no-watch                  Start no configurator or app UI watchers: their UIs are built once
+//                               and edits to them are not rebuilt. For servers nobody edits under,
+//                               such as the swarm's slots, where the watchers hold most of the memory.
 //
 // Env:
 //   VITE_BACKEND_HOST=localhost:9000  Also pass --port 9000 to wrangler dev.
@@ -76,6 +79,7 @@ const useWorkersAi = process.argv.includes("--use-workers-ai-binding");
 // Vite dev server). In normal dev mode we leave assets unconfigured so the frontend is served by
 // Vite on :3000 and no `vite build` is required to start the dev server.
 const serveFrontendAssets = process.argv.includes("--serve-frontend-assets");
+const watchUis = !process.argv.includes("--no-watch");
 
 let backendHost: string;
 let wranglerPort: string | null;
@@ -373,7 +377,7 @@ try {
 
 // Watchers start only after those builds finish. Both watch modes run a full build before they
 // begin watching, so starting one earlier would put two processes on the same src/generated files.
-for (const gk of gatekeepers) {
+for (const gk of watchUis ? gatekeepers : []) {
   // Configurator UI (compiled by build-gatekeeper-configurator.ts). The pre-flight already ran this
   // same build, so each watcher's own initial build is a no-op write -- and it is what keeps the
   // watcher self-contained: it reads the sources itself, immediately before it starts watching them,
