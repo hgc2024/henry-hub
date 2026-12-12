@@ -105,6 +105,7 @@ On a 32 GB / 20-thread laptop with WSL capped at 16 GB / 10 cores:
 | Cold `pnpm install` (empty store) | ~40 s | ~1.9 GB |
 | Extra `git worktree add` + `pnpm install --offline` | ~7 s | ~170 MB, before builds |
 | `pnpm run-local` to serving :8787, empty Vite+ cache | ~5 min | |
+| `pnpm swarm slots update`, three new slots with installs | ~23 s | ~175 MB per slot |
 
 One running `pnpm run-local` stack, settled, holds about 8.5 GB of memory, most of it in its
 rebuild-on-change watchers; see SPEC.md's Phase 0 findings.

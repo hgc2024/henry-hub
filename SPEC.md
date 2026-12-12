@@ -1,6 +1,6 @@
 # Swarm: parallel coding agents on one laptop
 
-**Status:** Phase 0 done and the `swarm/` package scaffolded (next: Phase 1). Progress is tracked in
+**Status:** Phase 0 done; Phase 1 in progress (slot worktrees done, local stacks next). Progress is tracked in
 section 10. Replaces a first draft that came from a chat export and described a point-of-sale app
 this repository is not.
 **Repository:** `hgc2024/henry-hub`, a permanent fork of `daytrdr/vpos` (VPOS, Vue Pixel OS),
@@ -240,8 +240,8 @@ Prerequisites are in [docs/swarm-setup.md](docs/swarm-setup.md). Then, from the 
 ```bash
 pnpm install --frozen-lockfile
 pnpm --filter @gadgets/swarm exec playwright install --with-deps chromium
-git branch swarm/integration main
 cp swarm/.env.example swarm/.env      # then add OPENROUTER_API_KEY and CFOS_API_PASSWORD
+pnpm swarm slots update               # creates swarm/integration from main if missing, and the slots
 pnpm swarm                            # creates missing slots, then serves the dashboard
 ```
 
@@ -250,7 +250,7 @@ pnpm swarm                            # creates missing slots, then serves the d
 | Phase | Deliverable | Done when | Status |
 |---|---|---|---|
 | **0. Baseline** | None | `pnpm run-local` serves the main checkout on :8787 and an account can be created. | Done |
-| **1. Slots** | `swarm/` package (scaffolded: `pnpm swarm config`); `pnpm swarm slots` creates, updates and resets slot worktrees and starts and stops their stacks | Creating slots twice changes nothing the second time. Two slots serve at once on their ports with no port clash (Wrangler's inspector port included). Peak memory of one and of two running stacks is recorded in docs/swarm-setup.md, and `SWARM_MAX_WORKERS`' default follows from it. | Next |
+| **1. Slots** | `swarm/` package (`pnpm swarm config`); `pnpm swarm slots` creates, updates and resets slot worktrees (done: `slots`, `slots update`, `slots reset`) and starts and stops their stacks (next) | Creating slots twice changes nothing the second time. Two slots serve at once on their ports with no port clash (Wrangler's inspector port included). Peak memory of one and of two running stacks is recorded in docs/swarm-setup.md, and `SWARM_MAX_WORKERS`' default follows from it. | In progress |
 | **2. One agent** | `pnpm swarm run "<prompt>"`: one ticket in slot 1, from the terminal | OpenCode edits headless with no permission prompts, cannot push, and resumes its session for a revision. The gate runs and reports. The ticket branch and `changes.patch` exist. | Not started |
 | **3. Coordinator** | Queue, worker pool, `board.json`, HTTP API, SSE, the review actions | Unit tests cover concurrent claims, changing the pool size mid-run, restart recovery, and a merge refused because it is not a fast-forward. | Not started |
 | **4. Screenshots** | Before/after/diff per named page | The same unchanged page captured twice diffs below 0.5 %. | Not started |
@@ -279,3 +279,18 @@ secrets with gitleaks (`.gitleaks.toml`) and lints staged files.
 - Stopping: SIGINT to the `run-local.ts` process left the stack running after 30 s; SIGINT to its
   `run-dev-server.ts` child stopped everything within seconds. The slot manager should start each
   stack in its own process group and signal the group.
+
+### Phase 1 slot worktrees (2026-12-12)
+
+- `pnpm swarm slots update` created `swarm/integration` from `main` and three slots in 23 s, each
+  install included; run again, it changed nothing and took half a second. Each further slot adds
+  about 175 MB, since pnpm hardlinks packages from the store.
+- A slot's install marker records the SHA-256 of the `pnpm-lock.yaml` it was installed for, so
+  `slots update` reinstalls only when the lockfile changed. It lives in the worktree's own git
+  directory (`.git/worktrees/slot-<n>/swarm-install-stamp`), where `git clean` never reaches it.
+- `slots update` leaves alone a slot on a branch (held by a ticket), a slot with uncommitted or
+  untracked changes, and a directory that is not a worktree of this repository, and exits 1 to
+  say so. `slots reset` refuses the first two without `--force`, and never deletes a ticket's
+  branch.
+- Each slot's `pnpm install` reruns lefthook's postinstall, which rewrites the shared pre-commit
+  hook in `.git/hooks` with the same content: harmless, and it keeps the hook in every slot.
