@@ -1,0 +1,17 @@
+// Type-checks the swarm coordinator as the Node program it is. Nothing here is compiled: `node`
+// runs these modules directly, stripping the types (SPEC.md section 2), so `erasableSyntaxOnly`
+// keeps that a guarantee and `nodenext` resolution is what `node` does with the imports. The same
+// settings as `scripts/` and `packages/api-cli`. The `build` task (`tsc`) is the type check.
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "vite.config.ts"]
+}
