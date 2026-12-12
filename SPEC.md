@@ -1,10 +1,10 @@
 # Swarm: parallel coding agents on one laptop
 
-**Status:** spec agreed; implementation not started (next: Phase 0). Progress is tracked in
+**Status:** Phase 0 done and the `swarm/` package scaffolded (next: Phase 1). Progress is tracked in
 section 10. Replaces a first draft that came from a chat export and described a point-of-sale app
 this repository is not.
-**Repository:** `hgc2024/henry-hub`, a fork of `daytrdr/vpos` (VPOS, Vue Pixel OS) kept separate
-from upstream. `feat/swarm` is the fork's working main branch.
+**Repository:** `hgc2024/henry-hub`, a permanent fork of `daytrdr/vpos` (VPOS, Vue Pixel OS),
+detached from upstream. `main` is its main branch.
 **Runs on:** one developer laptop, WSL2 distro `henry-swarm` (see [docs/swarm-setup.md](docs/swarm-setup.md)).
 **Interface:** a local web dashboard at `http://127.0.0.1:4000`.
 
@@ -38,7 +38,7 @@ with one click.
 | Coding agent | [OpenCode](https://opencode.ai) CLI, models through OpenRouter. It reads the repo's `AGENTS.md` files. |
 | Coordinator | TypeScript on Node 24, run directly (`node swarm/src/main.ts`), no build step. Erasable syntax only: no enums, namespaces or parameter properties. |
 | Code location | `swarm/`, a pnpm workspace package `@gadgets/swarm`, listed in `pnpm-workspace.yaml` beside `scripts`, so it gets the repo's lint, type checks and tests. |
-| Branches | Each ticket branches from `swarm/integration` and fast-forwards into it. `swarm/integration` is promoted into `feat/swarm` by hand (or by the Promote button, section 4.1). |
+| Branches | Each ticket branches from `swarm/integration` and fast-forwards into it. `swarm/integration` is promoted into `main` by hand (or by the Promote button, section 4.1). |
 | Worktrees | One per worker slot (default 3), created once and reused across tickets. No idle pool of 16. |
 | Dependencies | A plain `pnpm install --offline` per worktree. pnpm hardlinks from one store; a shared, symlinked `node_modules` would run one worktree's workspace packages in all of them. |
 | Local stack per slot | `pnpm run-local --port <3100 + slot>`: backend and built frontend on one port. |
@@ -49,7 +49,7 @@ with one click.
 ## 3. Architecture
 
 ```text
-~/code/henry-hub/                 main checkout on feat/swarm; the coordinator runs from here
+~/code/henry-hub/                 the checkout on main; the coordinator runs from here
 └── swarm/
     ├── .env.example              settings template (copy to .env, which is gitignored)
     ├── src/main.ts               coordinator: HTTP API, SSE, slot pool, git actions
@@ -141,8 +141,8 @@ wait in the queue, and the dashboard says why.
 **Resetting a slot:** `git switch --detach swarm/integration && git clean -fd` (ignored files such
 as `node_modules` and `.wrangler` stay), then stop its stack.
 
-**Promote** (toolbar): fast-forwards `feat/swarm` to `swarm/integration` in the main checkout, only
-if that checkout is clean and on `feat/swarm`. The coordinator then asks to be restarted, since
+**Promote** (toolbar): fast-forwards `main` to `swarm/integration` in the main checkout, only
+if that checkout is clean and on `main`. The coordinator then asks to be restarted, since
 its own code may have changed.
 
 ## 5. Dashboard (`http://127.0.0.1:4000`)
@@ -223,7 +223,9 @@ with the repo's `.dev.vars`.
   dashboard, on a key used for nothing else), `SWARM_MAX_ATTEMPTS`, and
   `SWARM_TICKET_TIMEOUT_MINUTES`.
 - **Memory.** WSL is capped at 16 GB. Each running slot is a full local stack plus a build; Phase 1
-  measures this and sets the default concurrency from it.
+  measures this and sets the default concurrency from it. Phase 0 found one `pnpm run-local` stack
+  holds about 8.5 GB once settled, almost all of it in its rebuild-on-change watchers (section 10),
+  so two unmodified stacks cannot run side by side.
 
 ## 9. Setup
 
@@ -232,7 +234,7 @@ Prerequisites are in [docs/swarm-setup.md](docs/swarm-setup.md). Then, from the 
 ```bash
 pnpm install --frozen-lockfile
 pnpm --filter @gadgets/swarm exec playwright install --with-deps chromium
-git branch swarm/integration feat/swarm
+git branch swarm/integration main
 cp swarm/.env.example swarm/.env      # then add OPENROUTER_API_KEY and CFOS_API_PASSWORD
 pnpm swarm                            # creates missing slots, then serves the dashboard
 ```
@@ -241,8 +243,8 @@ pnpm swarm                            # creates missing slots, then serves the d
 
 | Phase | Deliverable | Done when | Status |
 |---|---|---|---|
-| **0. Baseline** | None | `pnpm run-local` serves the main checkout on :8787 and an account can be created. | Next |
-| **1. Slots** | `swarm/` package; `pnpm swarm slots` creates, updates and resets slot worktrees and starts and stops their stacks | Creating slots twice changes nothing the second time. Two slots serve at once on their ports with no port clash (Wrangler's inspector port included). Peak memory of one and of two running stacks is recorded in docs/swarm-setup.md, and `SWARM_MAX_WORKERS`' default follows from it. | Not started |
+| **0. Baseline** | None | `pnpm run-local` serves the main checkout on :8787 and an account can be created. | Done |
+| **1. Slots** | `swarm/` package (scaffolded: `pnpm swarm config`); `pnpm swarm slots` creates, updates and resets slot worktrees and starts and stops their stacks | Creating slots twice changes nothing the second time. Two slots serve at once on their ports with no port clash (Wrangler's inspector port included). Peak memory of one and of two running stacks is recorded in docs/swarm-setup.md, and `SWARM_MAX_WORKERS`' default follows from it. | Next |
 | **2. One agent** | `pnpm swarm run "<prompt>"`: one ticket in slot 1, from the terminal | OpenCode edits headless with no permission prompts, cannot push, and resumes its session for a revision. The gate runs and reports. The ticket branch and `changes.patch` exist. | Not started |
 | **3. Coordinator** | Queue, worker pool, `board.json`, HTTP API, SSE, the review actions | Unit tests cover concurrent claims, changing the pool size mid-run, restart recovery, and a merge refused because it is not a fast-forward. | Not started |
 | **4. Screenshots** | Before/after/diff per named page | The same unchanged page captured twice diffs below 0.5 %. | Not started |
@@ -252,3 +254,21 @@ pnpm swarm                            # creates missing slots, then serves the d
 Done before Phase 0: this spec and `swarm/.env.example`; the WSL distro and toolchain
 (docs/swarm-setup.md); a lefthook pre-commit hook (`lefthook.yml`) that scans staged changes for
 secrets with gitleaks (`.gitleaks.toml`) and lints staged files.
+
+### Phase 0 findings (2026-12-12)
+
+- `pnpm run-local` served :8787 five minutes after starting, with an empty Vite+ cache; `pnpm cf-os
+  api create-account` then took a second.
+- Settled, the stack held about 8.5 GB of resident memory: about 4 GB in 21 esbuild services, 1.7
+  GB in four `vite build --watch` processes, 2 GB in other Node processes (Wrangler and the
+  watchers' wrappers), and 0.7 GB in workerd itself. Vite+ also reported an 11.7 GiB cgroup limit
+  for processes started from the agent's session, below WSL's 16 GB.
+- So Phase 1 needs a lighter stack per slot. A slot has no use for rebuild-on-change watchers,
+  because the coordinator rebuilds before the after screenshots anyway, so the likely fix is a
+  no-watch option for `scripts/run-dev-server.ts`, measured before `SWARM_MAX_WORKERS`' default is
+  set.
+- No inspector port clash: a second `wrangler dev` beside the running stack moved its inspector
+  from 9229 to 9230 by itself.
+- Stopping: SIGINT to the `run-local.ts` process left the stack running after 30 s; SIGINT to its
+  `run-dev-server.ts` child stopped everything within seconds. The slot manager should start each
+  stack in its own process group and signal the group.

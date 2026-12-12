@@ -89,7 +89,8 @@ git config --global user.email "<email>"
 git clone https://github.com/hgc2024/henry-hub.git ~/code/henry-hub
 cd ~/code/henry-hub
 git remote add upstream https://github.com/daytrdr/vpos.git
-git switch feat/swarm
+# A permanent fork: upstream is for reading only, so make pushing there fail.
+git remote set-url --push upstream DISABLED-permanent-fork-never-push-upstream
 pnpm install --frozen-lockfile
 ```
 
@@ -103,6 +104,10 @@ On a 32 GB / 20-thread laptop with WSL capped at 16 GB / 10 cores:
 |---|---|---|
 | Cold `pnpm install` (empty store) | ~40 s | ~1.9 GB |
 | Extra `git worktree add` + `pnpm install --offline` | ~7 s | ~170 MB, before builds |
+| `pnpm run-local` to serving :8787, empty Vite+ cache | ~5 min | |
+
+One running `pnpm run-local` stack, settled, holds about 8.5 GB of memory, most of it in its
+rebuild-on-change watchers; see SPEC.md's Phase 0 findings.
 
 pnpm hardlinks every worktree's packages from one store, so a plain install per worktree is cheap.
 Symlinking one shared `node_modules` into every worktree, as an early draft of the spec proposed,

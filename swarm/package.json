@@ -1,0 +1,16 @@
+{
+  "name": "@gadgets/swarm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs several coding agents in parallel worktrees of this repository, from a localhost dashboard (SPEC.md). Not a Worker.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "test:run": "node --test 'src/**/*.test.ts'"
+  },
+  "devDependencies": {
+    "@gadgets/scripts": "workspace:*",
+    "@types/node": "26.1.0",
+    "typescript": "catalog:"
+  }
+}
