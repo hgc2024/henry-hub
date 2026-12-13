@@ -1,12 +1,19 @@
-# VPOS: Vue Pixel OS, a.k.a. Brandon AI
+# Henry Hub
 
-> **This fork (`hgc2024/henry-hub`)** is a permanent fork of `daytrdr/vpos`, detached from it. Its main branch is `main`. The swarm that runs coding agents on it is a separate project, [hgc2024/henry-swarm](https://github.com/hgc2024/henry-swarm); the development setup is [docs/dev-setup.md](docs/dev-setup.md). The rest of this README is upstream's and describes the VPOS platform; mentions of the `brandon-ai` branch and of deploying Brandon AI apply to upstream, not to this fork.
+Henry Hub is a personal AI productivity environment: a place to chat with agents, have them build small personal apps ("gadgets"), plan work on boards, and wire up multi-step automations. Every app and every agent runs in a strong sandbox, and access to outside services is capability-based. It runs on Cloudflare Workers, or locally on `workerd`.
 
-VPOS (Vue Pixel OS) is my personal AI productivity environment. Deployed, it runs as **Brandon AI**. It's a place to chat with agents, have them build small personal apps ("gadgets"), plan work on boards, and wire up multi-step automations. Every app and every agent runs in a strong sandbox, and access to outside services is capability-based.
+It is a permanent fork of [VPOS](https://github.com/daytrdr/vpos) (Vue Pixel OS), which is itself a fork of [Cloudflare OS](https://github.com/cloudflare/cloudflare-os). One person works on it, from a laptop and from mobile sessions. Coding agents also work on it, run by [henry-swarm](https://github.com/hgc2024/henry-swarm).
 
-VPOS is a fork of [Cloudflare OS](https://github.com/cloudflare/cloudflare-os), Cloudflare's open-source "operating system" for AI productivity. It keeps the upstream architecture (gadgets, blueprints, gatekeepers, Code Mode agents, all on Cloudflare Workers) and adds the features listed in [What VPOS adds](#what-vpos-adds).
+## This fork
 
-![A Brandon AI workspace with the Workspace Board blueprint open: a Kanban board with Backlog, To do, In progress, Review and Done columns, beside the chat panel](docs/images/brandon-ai-workspace.png)
+* **Detached from upstream.** This repository left VPOS's fork network on GitHub and follows its own course. Nothing goes back upstream.
+* **Branches.** `main` is the main branch: branch from it, and open pull requests against it in `hgc2024/henry-hub`. The `upstream` remote is `daytrdr/vpos`: never push to, merge into or open pull requests against it or any of its branches.
+* **The swarm.** [henry-swarm](https://github.com/hgc2024/henry-swarm) runs parallel coding agents on this repository, each in its own git worktree with its own local stack. It reviews their work through screenshots and the test gate, and merges approved work into `swarm/integration`, a local sub-branch of `main`. Its specification, code and settings live in its own repository; it touches this one only through git.
+* **Changes from VPOS so far** concern how the fork is developed, apart from its name:
+  * a pre-commit hook that scans for secrets;
+  * `--no-watch` for dev servers nobody edits under, such as the swarm's stacks;
+  * a WSL2 development setup ([docs/dev-setup.md](docs/dev-setup.md));
+  * its own name and icon, **Henry Hub**, in the tab title, default site name, PWA manifest and app icons. An admin can still rename the site under Admin → General.
 
 ## What you can do with it
 
@@ -23,36 +30,32 @@ VPOS is a fork of [Cloudflare OS](https://github.com/cloudflare/cloudflare-os), 
   | **Board** | A shared Kanban board with flow reports: lead and cycle time, throughput, cumulative flow and aging work |
 
 * **Collaborate in real time.** Share a gadget like a doc and see collaborators' edits live. Every gadget also exposes an agent-friendly API, so you can ask AI to work *inside* the app with you.
-* **Connect your services safely.** Gatekeepers connect agents and gadgets to GitHub, Google, Microsoft 365, Slack and more. An agent gets only the specific resources you introduce it to. Every action is logged, and actions with side effects wait for your approval, in bulk and at your convenience, without blocking the agent.
+* **Connect your services safely.** Gatekeepers connect agents and gadgets to GitHub, Google, Microsoft 365, Slack and more. An agent gets only the specific resources you introduce it to. Every action is logged. Actions with side effects wait for your approval, which you can give in bulk and whenever suits you, without blocking the agent.
 
-## What VPOS adds
+## Beyond Cloudflare OS
 
-These are the features on the `brandon-ai` branch beyond upstream Cloudflare OS:
+These features came from VPOS and are not in upstream Cloudflare OS:
 
-### Agents and models
-
-* **OpenCode harness.** A chat turn can run in [OpenCode](https://opencode.ai) as well as Pi, through the kernel's own tools and model routing. Admins choose which harnesses to offer. OpenCode runs in its own Worker (`packages/opencode-harness`), so it adds nothing to the backend's memory. Evals run across harnesses as well as models.
-* **OpenRouter provider.** Admins can enable OpenRouter on the Models tab and offer any OpenRouter model (about 400 come with full metadata), routed through the AI Gateway with the key stored there.
-* **Image generation.** Image is a third model kind, beside language and decision models. A gadget or workflow can bind an OpenAI image model and call `generate({ prompt, shape, quality, format })`, and in a chat the agent makes a picture with its `generateImage` tool, saved as a file the answer shows. The model starts out disabled until an admin enables it, because every image is billed.
-* **Web search through OpenRouter.** The Web Search gatekeeper searches through OpenRouter's Exa search with the stored OpenRouter key. Switching back to Ceramic is a one-constant change.
-
-### Blueprints
-
-* **Workflows** (`format.workflow`). A canvas you can pan, zoom and pinch, where you drag and connect steps. A side panel edits each step's settings with live-checked `{{ expressions }}`. Runs survive restarts, wait for approvals or agents, can be cancelled, and can be retried from the step that changed. Approval steps can show the reviewer images.
-* **Workspace Board** (`format.board`). Custom states with WIP limits, labels, assignees and due dates. Cards move by drag, keyboard or menu, with live presence and conflict-aware editing. Reports show shipped work, lead and cycle time with medians and 85th percentiles, a cumulative flow diagram, aging WIP and time in each state. Boards export to CSV and PDF, and agents get a full RPC API.
-
-### Sign-in
-
-* **Clerk authentication.** Sign-in goes through [Clerk](https://clerk.com) (`packages/gatekeeper-clerk`).
-
-### Administration
-
-* **Users tab.** Admins can sign a user out everywhere, or block and unblock an account. Each action records a reason in the audit log.
-* **Activity tab.** A daily report of what people do on the deployment: active people, sign-ins, workspaces, chats, changes accepted, gadgets created by format, connections and blueprints, plus the most active people.
-
-### Branding
-
-* The tab title, default site name, favicon, PWA manifest and app icons say **Brandon AI**. An admin can still rename the site under Admin → General.
+* **Agents and models**
+  * **OpenCode harness.** A chat turn can run in [OpenCode](https://opencode.ai) as well as Pi, through the kernel's own tools and model routing. Admins choose which harnesses to offer. OpenCode runs in its own Worker (`packages/opencode-harness`), so it adds nothing to the backend's memory. Evals run across harnesses as well as models.
+  * **OpenRouter provider.** Admins can enable OpenRouter on the Models tab and offer any OpenRouter model (about 400 come with full metadata). Requests are routed through the AI Gateway, which stores the key.
+  * **Image generation.** Image is a third model kind, beside language and decision models. A gadget or workflow can bind an OpenAI image model and call `generate({ prompt, shape, quality, format })`. In a chat, the agent makes a picture with its `generateImage` tool, and the answer shows the saved file. Every image is billed, so the model stays disabled until an admin enables it.
+  * **Web search through OpenRouter.** The Web Search gatekeeper searches through OpenRouter's Exa search with the stored OpenRouter key.
+* **Blueprints**
+  * **Workflows** (`format.workflow`):
+    * A canvas you can pan, zoom and pinch, where you drag steps and connect them.
+    * A side panel edits each step's settings, checking `{{ expressions }}` as you type.
+    * Runs survive restarts, wait for approvals or agents, and can be cancelled or retried from the step that changed.
+    * Approval steps can show the reviewer images.
+  * **Workspace Board** (`format.board`):
+    * Custom states with WIP limits, labels, assignees and due dates.
+    * Cards move by drag, keyboard or menu, with live presence and conflict-aware editing.
+    * Reports show shipped work, lead and cycle time (medians and 85th percentiles), a cumulative flow diagram, aging WIP and time in each state.
+    * Boards export to CSV and PDF, and agents get a full RPC API.
+* **Sign-in:** through [Clerk](https://clerk.com) (`packages/gatekeeper-clerk`).
+* **Administration**
+  * A **Users** tab, where admins can sign a user out everywhere, or block and unblock an account, with a reason recorded in the audit log.
+  * An **Activity** tab with a daily report of what people do on the deployment.
 
 ## Quick start
 
@@ -60,7 +63,7 @@ These are the features on the `brandon-ai` branch beyond upstream Cloudflare OS:
 
     pnpm run-local
 
-Then visit http://localhost:8787 and create an account. This runs the whole stack locally on `wrangler` and `workerd`, with data stored under `.wrangler`. It's for trying things out, not for production.
+Then visit http://localhost:8787 and create an account. This runs the whole stack locally on `wrangler` and `workerd`, with data stored under `.wrangler`. It's for trying things out, not for production. Settled, it holds about 8.5 GB of memory. `pnpm run-local --no-watch` leaves out the rebuild-on-change watchers and holds about 2.7 GB.
 
 ### What to try
 
@@ -74,7 +77,7 @@ Then visit http://localhost:8787 and create an account. This runs the whole stac
 
 ### Gadgets
 
-Every user runs their own copy of the apps they use. When you create a board or a slide deck, VPOS creates a *private instance* of that app just for you, in a separate sandbox. A bug in the app can't leak your data to anyone else, and you can ask an agent to change the app's code without risk.
+Every user runs their own copy of the apps they use. When you create a board or a slide deck, Henry Hub creates a *private instance* of that app just for you, in a separate sandbox. A bug in the app can't leak your data to anyone else, and you can ask an agent to change the app's code without risk.
 
 ### Blueprints
 
@@ -100,7 +103,7 @@ Approval happens *asynchronously*. The gatekeeper simulates the outcome so the a
 
 ### It kind of is an operating system
 
-| Normal OS      | VPOS                       |
+| Normal OS      | Henry Hub                  |
 |----------------|----------------------------|
 | kernel         | packages/workshop-backend  |
 | device drivers | packages/gatekeeper-*      |
@@ -115,7 +118,9 @@ Everything runs on [Cloudflare Workers](https://workers.cloudflare.com). Every w
 
 ## Deploying
 
-Brandon AI is deployed from a separate deployment repo based on [cloudflare-os-starter](https://github.com/cloudflare/cloudflare-os-starter). That repo pins this repo's `brandon-ai` branch as a submodule, so changes meant to ship land on `brandon-ai`. To deploy your own instance of upstream Cloudflare OS, use the [online deploy flow](https://os.cloudflare.app/deploy) or the starter repo.
+Henry Hub runs locally for now.
+
+A deployment of Henry Hub would follow upstream's pattern: a separate deployment repository based on [cloudflare-os-starter](https://github.com/cloudflare/cloudflare-os-starter) that pins this repository's `main` as a submodule.
 
 ### Configuring external services
 
@@ -134,6 +139,8 @@ Most gatekeepers need OAuth client credentials or other settings. Each package's
 
 ## Developing
 
+Henry Hub is developed in a WSL2 Ubuntu distro, on the Linux filesystem. [docs/dev-setup.md](docs/dev-setup.md) sets it up from scratch, and lists measured costs and how to reclaim disk space.
+
 Run the backend and frontend in two terminals:
 
     pnpm dev-server
@@ -141,17 +148,17 @@ Run the backend and frontend in two terminals:
 
 Then visit http://localhost:3000.
 
-* `pnpm install` also installs a pre-commit hook ([lefthook.yml](lefthook.yml)) that scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks), which must be installed (see [docs/dev-setup.md](docs/dev-setup.md)), and lints the staged files.
-* `pnpm lint` before pushing. It includes type checks, generated-config checks and the workspace build.
-* `pnpm --filter <package> test:run` while iterating, and `pnpm test` for the whole workspace.
+* `pnpm install` also installs a pre-commit hook ([lefthook.yml](lefthook.yml)). It scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) and lints the staged files. gitleaks must be installed (see [docs/dev-setup.md](docs/dev-setup.md)). Never bypass the hook.
+* Run `pnpm lint` before pushing. It includes type checks, generated-config checks and the workspace build.
+* Use `pnpm --filter <package> test:run` while iterating, and `pnpm test` for the whole workspace.
 * `pnpm cf-os api` drives a running instance from the command line (see [packages/api-cli](packages/api-cli/README.md)).
 * `pnpm evals` runs agent evals across models and harnesses.
 
-[AGENTS.md](AGENTS.md) and the per-package `AGENTS.md` guides hold the conventions for agents (and people) working in this repo.
+[AGENTS.md](AGENTS.md) and the per-package `AGENTS.md` guides hold the conventions for agents (and people) working in this repository. The swarm's agents follow them too.
 
 ## Credits
 
-VPOS is built on [Cloudflare OS](https://github.com/cloudflare/cloudflare-os) by the Cloudflare Workers team and keeps its Apache 2.0 [license](LICENSE). Upstream highlights these dependencies, which still do the heavy lifting:
+Henry Hub is built on [VPOS](https://github.com/daytrdr/vpos), which is built on [Cloudflare OS](https://github.com/cloudflare/cloudflare-os) by the Cloudflare Workers team. It keeps their Apache 2.0 [license](LICENSE). These dependencies do much of the heavy lifting:
 
 * [Pi](https://pi.dev/) (`pi-agent-core`), for one API to every LLM provider.
 * [OpenCode](https://opencode.ai), the second agent harness.
