@@ -69,7 +69,7 @@ describe("service worker", () => {
     await push("Test push message from DevTools.");
 
     expect(scope.registration.showNotification).toHaveBeenCalledWith(
-      "Brandon AI", expect.objectContaining({ data: { path: "/" } }));
+      "Henry Hub", expect.objectContaining({ data: { path: "/" } }));
   });
 
   it.each([

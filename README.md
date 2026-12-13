@@ -1,22 +1,19 @@
-# henry-hub
+# Henry Hub
 
-henry-hub is a personal AI productivity environment: a place to chat with agents, have them build small personal apps ("gadgets"), plan work on boards, and wire up multi-step automations. Every app and every agent runs in a strong sandbox, and access to outside services is capability-based. It runs on Cloudflare Workers, or locally on `workerd`.
+Henry Hub is a personal AI productivity environment: a place to chat with agents, have them build small personal apps ("gadgets"), plan work on boards, and wire up multi-step automations. Every app and every agent runs in a strong sandbox, and access to outside services is capability-based. It runs on Cloudflare Workers, or locally on `workerd`.
 
 It is a permanent fork of [VPOS](https://github.com/daytrdr/vpos) (Vue Pixel OS), which is itself a fork of [Cloudflare OS](https://github.com/cloudflare/cloudflare-os). One person works on it, from a laptop and from mobile sessions. Coding agents also work on it, run by [henry-swarm](https://github.com/hgc2024/henry-swarm).
 
-![A workspace with the Workspace Board blueprint open: a Kanban board with Backlog, To do, In progress, Review and Done columns, beside the chat panel](docs/images/brandon-ai-workspace.png)
-
 ## This fork
 
-* **Detached from upstream.** henry-hub left VPOS's fork network on GitHub and follows its own course. Nothing goes back upstream.
-* **Branches.** `main` is the main branch: branch from it, and open pull requests against it in `hgc2024/henry-hub`. `brandon-ai` is upstream's branch (what upstream's Brandon AI deployment ships), and the `upstream` remote is `daytrdr/vpos`. Never push to, merge into or open pull requests against either.
+* **Detached from upstream.** This repository left VPOS's fork network on GitHub and follows its own course. Nothing goes back upstream.
+* **Branches.** `main` is the main branch: branch from it, and open pull requests against it in `hgc2024/henry-hub`. The `upstream` remote is `daytrdr/vpos`: never push to, merge into or open pull requests against it or any of its branches.
 * **The swarm.** [henry-swarm](https://github.com/hgc2024/henry-swarm) runs parallel coding agents on this repository, each in its own git worktree with its own local stack. It reviews their work through screenshots and the test gate, and merges approved work into `swarm/integration`, a local sub-branch of `main`. Its specification, code and settings live in its own repository; it touches this one only through git.
-* **Changes from VPOS so far** concern how the fork is developed, not the product:
+* **Changes from VPOS so far** concern how the fork is developed, apart from its name:
   * a pre-commit hook that scans for secrets;
   * `--no-watch` for dev servers nobody edits under, such as the swarm's stacks;
-  * a WSL2 development setup ([docs/dev-setup.md](docs/dev-setup.md)).
-
-  The UI still carries upstream's **Brandon AI** branding; an admin can rename the site under Admin → General.
+  * a WSL2 development setup ([docs/dev-setup.md](docs/dev-setup.md));
+  * its own name and icon, **Henry Hub**, in the tab title, default site name, PWA manifest and app icons. An admin can still rename the site under Admin → General.
 
 ## What you can do with it
 
@@ -80,7 +77,7 @@ Then visit http://localhost:8787 and create an account. This runs the whole stac
 
 ### Gadgets
 
-Every user runs their own copy of the apps they use. When you create a board or a slide deck, henry-hub creates a *private instance* of that app just for you, in a separate sandbox. A bug in the app can't leak your data to anyone else, and you can ask an agent to change the app's code without risk.
+Every user runs their own copy of the apps they use. When you create a board or a slide deck, Henry Hub creates a *private instance* of that app just for you, in a separate sandbox. A bug in the app can't leak your data to anyone else, and you can ask an agent to change the app's code without risk.
 
 ### Blueprints
 
@@ -106,7 +103,7 @@ Approval happens *asynchronously*. The gatekeeper simulates the outcome so the a
 
 ### It kind of is an operating system
 
-| Normal OS      | henry-hub                  |
+| Normal OS      | Henry Hub                  |
 |----------------|----------------------------|
 | kernel         | packages/workshop-backend  |
 | device drivers | packages/gatekeeper-*      |
@@ -121,9 +118,9 @@ Everything runs on [Cloudflare Workers](https://workers.cloudflare.com). Every w
 
 ## Deploying
 
-henry-hub runs locally for now. Upstream's Brandon AI deployment ships VPOS's `brandon-ai` branch, not this fork.
+Henry Hub runs locally for now.
 
-A deployment of henry-hub would follow upstream's pattern: a separate deployment repository based on [cloudflare-os-starter](https://github.com/cloudflare/cloudflare-os-starter) that pins this repository's `main` as a submodule.
+A deployment of Henry Hub would follow upstream's pattern: a separate deployment repository based on [cloudflare-os-starter](https://github.com/cloudflare/cloudflare-os-starter) that pins this repository's `main` as a submodule.
 
 ### Configuring external services
 
@@ -142,7 +139,7 @@ Most gatekeepers need OAuth client credentials or other settings. Each package's
 
 ## Developing
 
-henry-hub is developed in a WSL2 Ubuntu distro, on the Linux filesystem. [docs/dev-setup.md](docs/dev-setup.md) sets it up from scratch, and lists measured costs and how to reclaim disk space.
+Henry Hub is developed in a WSL2 Ubuntu distro, on the Linux filesystem. [docs/dev-setup.md](docs/dev-setup.md) sets it up from scratch, and lists measured costs and how to reclaim disk space.
 
 Run the backend and frontend in two terminals:
 
@@ -161,7 +158,7 @@ Then visit http://localhost:3000.
 
 ## Credits
 
-henry-hub is built on [VPOS](https://github.com/daytrdr/vpos), which is built on [Cloudflare OS](https://github.com/cloudflare/cloudflare-os) by the Cloudflare Workers team. It keeps their Apache 2.0 [license](LICENSE). These dependencies do much of the heavy lifting:
+Henry Hub is built on [VPOS](https://github.com/daytrdr/vpos), which is built on [Cloudflare OS](https://github.com/cloudflare/cloudflare-os) by the Cloudflare Workers team. It keeps their Apache 2.0 [license](LICENSE). These dependencies do much of the heavy lifting:
 
 * [Pi](https://pi.dev/) (`pi-agent-core`), for one API to every LLM provider.
 * [OpenCode](https://opencode.ai), the second agent harness.

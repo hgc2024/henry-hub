@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const APP = 'Brandon AI'
+const APP = 'Henry Hub'
 
 /**
  * Names the browser tab after what the page shows, while the calling component is mounted, so

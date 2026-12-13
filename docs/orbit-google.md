@@ -8,7 +8,7 @@ You can also preview the next meeting in Tasks without scheduling a brief.
 1. In [Google Cloud](https://console.cloud.google.com/apis/credentials), enable the Google Calendar API.
    Configure the OAuth audience for the pilot and add the test account if the app is in testing.
    Create a web application client. Register the exact Workshop origin followed by
-   `/gatekeeper/google/oauth`, for example `https://ai.brandondement.net/gatekeeper/google/oauth`.
+   `/gatekeeper/google/oauth`, for example `https://hub.example.com/gatekeeper/google/oauth`.
    Use a separate development client for local testing.
 2. In the deployment project, add the `google` gatekeeper, run `pnpm cf-os check` and inspect
    the deployment plan. Deploy the Worker and its dependencies through the usual release process.
